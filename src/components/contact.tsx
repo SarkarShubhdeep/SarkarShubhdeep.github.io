@@ -1,20 +1,24 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUp, Check, Copy } from "lucide-react";
 import { gsap, SplitText, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { site } from "@/lib/site";
 import { LocalTime } from "./local-time";
 import { LogoSwitch } from "./logo";
-import { Magnetic } from "./magnetic";
 import { RollLink } from "./roll-link";
 import { SectionLabel } from "./reveal";
+
+const noop = () => () => {};
 
 export function Contact() {
   const root = useRef<HTMLElement>(null);
   const big = useRef<HTMLSpanElement>(null);
   const toast = useRef<HTMLDivElement>(null);
   const [copied, setCopied] = useState(false);
+  // The toast is fixed, so it lives on <body>, outside the smooth-scroll wrapper's transform.
+  const body = useSyncExternalStore(noop, () => document.body, () => null);
 
   useGSAP(
     () => {
@@ -25,7 +29,7 @@ export function Contact() {
           // overhangs under the tight tracking. Line padding keeps the y's tail.
           type: "lines,chars",
           mask: "lines",
-          linesClass: "line-pad",
+          linesClass: "line-pad-wide",
           autoSplit: true,
           onSplit(self) {
             return gsap.from(self.chars, {
@@ -72,7 +76,7 @@ export function Contact() {
         >
           <span
             ref={big}
-            className="block text-[clamp(3.5rem,15vw,15rem)] font-medium leading-[0.9] tracking-[-0.055em] transition-colors duration-500 group-hover:text-iris"
+            className="text-outline block text-[clamp(3.5rem,15vw,15rem)] font-medium leading-[0.9] tracking-[-0.055em]"
           >
             Say hello
           </span>
@@ -91,7 +95,6 @@ export function Contact() {
           </ul>
           <div className="flex items-center justify-between gap-4 sm:justify-end sm:gap-8">
             <LocalTime className="font-mono text-xs uppercase tracking-wider text-muted-foreground" />
-            <Magnetic strength={0.4}>
               <a
                 href="#top"
                 aria-label="Back to top"
@@ -99,7 +102,6 @@ export function Contact() {
               >
                 <ArrowUp className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5" />
               </a>
-            </Magnetic>
           </div>
         </div>
 
@@ -112,16 +114,19 @@ export function Contact() {
         </div>
       </div>
 
-      <div
-        ref={toast}
-        role="status"
-        aria-live="polite"
-        className="invisible fixed bottom-6 left-1/2 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-popover/95 px-4 py-2.5 text-sm shadow-2xl shadow-black/50 backdrop-blur"
-      >
-        <Check className="size-4 text-iris" />
-        {copied ? "Email copied. Your move." : ""}
-      </div>
-
+      {body &&
+        createPortal(
+          <div
+            ref={toast}
+            role="status"
+            aria-live="polite"
+            className="invisible fixed bottom-6 left-1/2 z-[65] flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-popover/95 px-4 py-2.5 text-sm shadow-2xl shadow-black/50 backdrop-blur"
+          >
+            <Check className="size-4 text-iris" />
+            {copied ? "Email copied. Your move." : ""}
+          </div>,
+          body,
+        )}
     </footer>
   );
 }

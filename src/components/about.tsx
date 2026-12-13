@@ -1,5 +1,6 @@
 import { toolbox } from "@/lib/site";
 import { Reveal, SectionLabel } from "./reveal";
+import { AiList } from "./ai-list";
 
 export function About() {
   return (
@@ -28,11 +29,15 @@ export function About() {
               {toolbox.map((t) => (
                 <div key={t.group}>
                   <h3 className="mb-3 font-mono text-xs uppercase tracking-[0.16em] text-muted-foreground">{t.group}</h3>
-                  <ul className="space-y-1.5 text-sm">
-                    {t.items.map((i) => (
-                      <li key={i} className="w-fit transition-colors duration-300 hover:text-iris">{i}</li>
-                    ))}
-                  </ul>
+                  {t.group === "AI" ? (
+                    <AiList items={t.items} />
+                  ) : (
+                    <ul className="space-y-1.5 text-sm">
+                      {t.items.map((i) => (
+                        <li key={i} className="w-fit transition-colors duration-300 hover:text-iris">{i}</li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               ))}
             </Reveal>

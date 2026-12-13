@@ -15,14 +15,14 @@ export function Work() {
               <span className="text-iris">.</span>
             </h2>
             <p className="max-w-xs text-sm text-muted-foreground">
-              Two for now. The rest are still arguing with me.
+              Three for now. The rest are still arguing with me.
             </p>
           </div>
         </Reveal>
 
-        <div className="flex flex-col gap-28 sm:gap-40">
-          {projects.map((p, i) => (
-            <Project key={p.id} project={p} flip={i % 2 === 1} />
+        <div className="flex flex-col gap-10 sm:gap-14">
+          {projects.map((p) => (
+            <Project key={p.id} project={p} />
           ))}
         </div>
       </div>

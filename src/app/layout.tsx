@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://sarkarshubhdeep.github.io"),
   openGraph: {
     title: "Shubhdeep Sarkar · Full Stack Developer",
-    description: "I build software people end up using every day.",
+    description: "Every layer of the stack, starting with the human.",
     url: "https://sarkarshubhdeep.github.io",
     type: "website",
   },

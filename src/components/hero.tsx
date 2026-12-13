@@ -4,7 +4,6 @@ import { useRef } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import { gsap, SplitText, useGSAP, MOTION_OK } from "@/lib/gsap";
 import { site } from "@/lib/site";
-import { Magnetic } from "./magnetic";
 
 export function Hero() {
   const root = useRef<HTMLElement>(null);
@@ -78,22 +77,21 @@ export function Hero() {
           data-split
           className="invisible text-[clamp(2.9rem,10.2vw,10rem)] font-medium leading-[0.78] tracking-[-0.045em] motion-reduce:leading-[0.96]"
         >
-          I build software
+          Every layer of
           <br />
-          people end up using{" "}
+          the stack, starting{" "}
           <br className="hidden sm:block" />
-          <span className="font-serif font-normal italic tracking-[-0.02em]">every day</span>
+          with <span className="font-serif font-normal italic tracking-[-0.02em]">the human</span>
           <span className="text-iris">.</span>
         </h1>
 
         <div className="mt-10 grid gap-8 sm:mt-14 md:grid-cols-12 md:items-end">
           <p data-hero-fade className="max-w-xl text-lg leading-relaxed text-muted-foreground md:col-span-7 sm:text-xl">
-            I turn messy workflows into apps people actually open. On the side, I build the tools I&rsquo;m too
-            picky to download.
+            I design interfaces that make sense, then build everything behind them. On the side, I make the tools
+            I&rsquo;m too picky to download.
           </p>
 
           <div data-hero-fade className="flex flex-wrap items-center gap-3 md:col-span-5 md:justify-end">
-            <Magnetic>
               <a
                 href="#work"
                 className="group inline-flex h-12 items-center gap-2 rounded-full bg-foreground px-6 text-sm font-medium text-background transition-colors hover:bg-iris"
@@ -101,8 +99,6 @@ export function Hero() {
                 See the work
                 <ArrowDown className="size-4 transition-transform duration-500 group-hover:translate-y-0.5" />
               </a>
-            </Magnetic>
-            <Magnetic>
               <a
                 href={site.resume}
                 target="_blank"
@@ -112,7 +108,6 @@ export function Hero() {
                 Resume
                 <ArrowUpRight className="size-4 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
               </a>
-            </Magnetic>
           </div>
         </div>
       </div>

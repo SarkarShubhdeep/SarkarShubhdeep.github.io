@@ -2,123 +2,41 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/gsap";
 import type { Project as ProjectT } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 
-function TesseraPlates() {
-  // Three real plates from the device fan out of the frame's corner on hover.
-  const plates = [
-    { src: "/work/tessera-01-timer.png", alt: "Timer plate", t: "translate(-118%, -14%) rotate(-10deg)" },
-    { src: "/work/tessera-04-list.png", alt: "List plate", t: "translate(-58%, -42%) rotate(-2deg)" },
-    { src: "/work/tessera-06-gauge.png", alt: "Gauge plate", t: "translate(4%, -20%) rotate(8deg)" },
-  ];
-  return (
-    <div aria-hidden className="pointer-events-none absolute bottom-[8%] right-[6%] hidden w-[22%] md:block">
-      {plates.map((p, i) => (
-        // eslint-disable-next-line @next/next/no-img-element -- tiny decorative PNGs, transformed via CSS
-        <img
-          key={p.src}
-          src={p.src}
-          alt=""
-          style={{ ["--t" as string]: p.t, transitionDelay: `${i * 50}ms` }}
-          className="absolute bottom-0 right-0 aspect-square w-full translate-y-6 scale-90 rounded-md border border-white/10 opacity-0 shadow-2xl shadow-black/60 transition-all duration-700 ease-[cubic-bezier(0.2,0.9,0.2,1)] group-hover:[transform:var(--t)] group-hover:opacity-100"
-        />
-      ))}
-    </div>
-  );
-}
-
-function SchemaKeys() {
-  // Schema is keyboard-first, so its hover state is a handful of real shortcuts.
-  const keys = [
-    { k: "N", d: "New task" },
-    { k: "⌘K", d: "Search" },
-    { k: "⌘T", d: "New habit" },
-    { k: "⌥⇧↑", d: "Move up" },
-  ];
-  return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-[7%] hidden justify-center gap-2 md:flex">
-      {keys.map((x, i) => (
-        <div
-          key={x.k}
-          style={{ transitionDelay: `${i * 60}ms` }}
-          className="flex translate-y-8 items-center gap-2 rounded-lg border border-white/12 bg-[#1b2029]/90 px-2.5 py-1.5 opacity-0 shadow-xl shadow-black/50 backdrop-blur transition-all duration-500 ease-[cubic-bezier(0.2,0.9,0.2,1)] group-hover:translate-y-0 group-hover:opacity-100"
-        >
-          <kbd className="min-w-7 rounded-md border-b-2 border-white/15 bg-white/8 px-1.5 py-0.5 text-center font-mono text-xs text-foreground">
-            {x.k}
-          </kbd>
-          <span className="font-mono text-[11px] text-muted-foreground">{x.d}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function Project({ project, flip }: { project: ProjectT; flip?: boolean }) {
+export function Project({ project }: { project: ProjectT }) {
   const root = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLAnchorElement>(null);
-  const inner = useRef<HTMLDivElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add(MOTION_OK, () => {
-        // Frame wipes open from the bottom as it enters.
-        gsap.fromTo(
-          frame.current,
-          { clipPath: "inset(18% 6% 0% 6% round 20px)" },
-          {
-            clipPath: "inset(0% 0% 0% 0% round 14px)",
-            ease: "expo.out",
-            duration: 1.6,
-            scrollTrigger: { trigger: frame.current, start: "top 85%", once: true },
-          }
-        );
-        // Screenshot drifts inside the frame while scrolling.
-        gsap.fromTo(
-          "[data-parallax]",
-          { yPercent: -6 },
-          {
-            yPercent: 6,
-            ease: "none",
-            scrollTrigger: { trigger: frame.current, start: "top bottom", end: "bottom top", scrub: true },
-          }
-        );
-        gsap.from("[data-p-fade]", {
-          y: 30,
-          autoAlpha: 0,
-          duration: 1.1,
-          ease: "expo.out",
-          stagger: 0.07,
-          scrollTrigger: { trigger: root.current, start: "top 75%", once: true },
-        });
-      });
-    },
-    { scope: root }
-  );
-
-  // Gentle 3D tilt toward the pointer.
+  // Over the card the pointer becomes a white "open" circle; over the card's own links it steps aside.
   useEffect(() => {
-    const el = frame.current;
-    const card = inner.current;
-    if (!el || !card) return;
+    const el = root.current;
+    const dot = cursor.current;
+    if (!el || !dot) return;
     if (!window.matchMedia("(pointer: fine)").matches) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    gsap.set(card, { transformPerspective: 1200 });
-    const rx = gsap.quickTo(card, "rotationX", { duration: 0.8, ease: "power3" });
-    const ry = gsap.quickTo(card, "rotationY", { duration: 0.8, ease: "power3" });
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const x = gsap.quickTo(dot, "x", { duration: still ? 0 : 0.35, ease: "power3" });
+    const y = gsap.quickTo(dot, "y", { duration: still ? 0 : 0.35, ease: "power3" });
+    let shown = false;
+    const show = (on: boolean) => {
+      if (on === shown) return;
+      shown = on;
+      el.style.cursor = on ? "none" : "";
+      gsap.to(dot, { scale: on ? 1 : 0, autoAlpha: on ? 1 : 0, duration: still ? 0 : 0.25, ease: "power2.out" });
+    };
     const onMove = (e: PointerEvent) => {
       const r = el.getBoundingClientRect();
-      ry(((e.clientX - r.left) / r.width - 0.5) * 6);
-      rx(-((e.clientY - r.top) / r.height - 0.5) * 6);
+      const px = e.clientX - r.left;
+      const py = e.clientY - r.top;
+      if (!shown) gsap.set(dot, { x: px, y: py });
+      x(px);
+      y(py);
+      show(!(e.target as Element).closest("[data-inner-link]"));
     };
-    const onLeave = () => {
-      rx(0);
-      ry(0);
-    };
+    const onLeave = () => show(false);
     el.addEventListener("pointermove", onMove);
     el.addEventListener("pointerleave", onLeave);
     return () => {
@@ -127,9 +45,123 @@ export function Project({ project, flip }: { project: ProjectT; flip?: boolean }
     };
   }, []);
 
+  // Internal case studies open in place; everything else in a new tab.
+  const external = /^https?:/.test(project.primaryHref);
+  const newTab = (href: string) => (/^https?:/.test(href) ? { target: "_blank", rel: "noreferrer" } : {});
+
+  // The whole card opens the project, except clicks on its own links.
+  const openProject = (e: React.MouseEvent) => {
+    if ((e.target as Element).closest("a")) return;
+    if (window.getSelection()?.toString()) return;
+    if (external) window.open(project.primaryHref, "_blank", "noopener,noreferrer");
+    else window.location.href = project.primaryHref;
+  };
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        // Card wipes open from the bottom as it enters.
+        gsap.fromTo(
+          root.current,
+          { clipPath: "inset(10% 3% 0% 3% round 24px)" },
+          {
+            clipPath: "inset(0% 0% 0% 0% round 20px)",
+            ease: "expo.out",
+            duration: 1.6,
+            scrollTrigger: { trigger: root.current, start: "top 85%", once: true },
+          }
+        );
+        // Screenshot drifts inside the card while scrolling.
+        gsap.fromTo(
+          "[data-parallax]",
+          { yPercent: -5 },
+          {
+            yPercent: 5,
+            ease: "none",
+            scrollTrigger: { trigger: root.current, start: "top bottom", end: "bottom top", scrub: true },
+          }
+        );
+        gsap.from("[data-p-fade]", {
+          y: 30,
+          autoAlpha: 0,
+          duration: 1.1,
+          ease: "expo.out",
+          stagger: 0.07,
+          scrollTrigger: { trigger: root.current, start: "top 70%", once: true },
+        });
+      });
+    },
+    { scope: root }
+  );
+
   return (
-    <article ref={root} className="grid gap-8 lg:grid-cols-12 lg:gap-12">
-      <div className={cn("flex flex-col lg:col-span-5 lg:py-6", flip ? "lg:order-2" : "lg:order-1")}>
+    <article
+      ref={root}
+      onClick={openProject}
+      className="group relative overflow-hidden rounded-[20px] border border-line bg-card lg:min-h-[640px]"
+    >
+      {project.layout === "device" ? (
+        // Cut-out device rising from the bottom edge, centred in the right half (or above the text on small screens).
+        <a
+          href={project.primaryHref}
+          {...newTab(project.primaryHref)}
+          aria-label={`Open ${project.name}`}
+          className="relative block aspect-[5/4] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[54%]"
+        >
+          <Image
+            src={project.image}
+            alt={project.alt}
+            width={1010}
+            height={789}
+            sizes="(min-width: 1024px) 45vw, 90vw"
+            className="absolute bottom-0 left-1/2 h-[86%] w-auto max-w-[94%] -translate-x-1/2 object-contain object-bottom"
+          />
+        </a>
+      ) : project.layout === "window" ? (
+        // App window parked in the right half, its right edge running a little off the card.
+        <a
+          href={project.primaryHref}
+          {...newTab(project.primaryHref)}
+          aria-label={`Open ${project.name}`}
+          className="relative block aspect-[16/10] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[54%]"
+        >
+          <div className="absolute left-6 top-6 w-[118%] overflow-hidden rounded-[10px] border border-white/10 shadow-2xl shadow-black/50 sm:left-10 sm:top-10 lg:inset-y-16 lg:left-0 lg:w-auto">
+            <Image
+              src={project.image}
+              alt={project.alt}
+              width={project.imageSize?.[0] ?? 2000}
+              height={project.imageSize?.[1] ?? 1250}
+              sizes="(min-width: 1024px) 65vw, 120vw"
+              className="block w-full lg:h-full lg:w-auto lg:max-w-none"
+            />
+          </div>
+        </a>
+      ) : (
+        // Full-bleed screenshot: on top for small screens, filling the right side behind the text on large ones.
+        <a
+          href={project.primaryHref}
+          {...newTab(project.primaryHref)}
+          aria-label={`Open ${project.name}`}
+          style={{ ["--focus" as string]: project.focus ?? "right top" }}
+          className="relative block aspect-[16/10] overflow-hidden lg:absolute lg:inset-y-0 lg:right-0 lg:aspect-auto lg:w-[68%]"
+        >
+          <div data-parallax className="absolute -inset-y-[6%] inset-x-0">
+            <Image
+              src={project.image}
+              alt={project.alt}
+              fill
+              sizes="(min-width: 1024px) 68vw, 100vw"
+              className="object-cover object-top lg:[object-position:var(--focus)]"
+            />
+          </div>
+          {/* Solid card colour fading into the image. */}
+          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-card via-card/10 to-transparent lg:hidden" />
+          <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[62%] bg-[linear-gradient(to_right,var(--card)_0%,var(--card)_18%,color-mix(in_srgb,var(--card)_80%,transparent)_45%,transparent_100%)] lg:block" />
+        </a>
+      )}
+
+      <div className="relative z-10 flex flex-col p-6 sm:p-10 lg:w-[46%] lg:p-14">
         <div data-p-fade className="flex items-baseline gap-4">
           <span className="font-mono text-sm text-iris">{project.index}</span>
           <h3 className="text-5xl font-medium tracking-[-0.04em] sm:text-6xl lg:text-7xl">{project.name}</h3>
@@ -141,7 +173,7 @@ export function Project({ project, flip }: { project: ProjectT; flip?: boolean }
           {project.description}
         </p>
 
-        <dl data-p-fade className="mt-8 grid grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-sm">
+        <dl data-p-fade className="mt-8 grid max-w-md grid-cols-2 gap-x-6 gap-y-4 border-t border-line pt-6 text-sm">
           {project.meta.map((m) => (
             <div key={m.label}>
               <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{m.label}</dt>
@@ -152,55 +184,34 @@ export function Project({ project, flip }: { project: ProjectT; flip?: boolean }
 
         <div data-p-fade className="mt-8 flex flex-wrap gap-2">
           {project.links.map((l) => (
-            <a key={l.href} href={l.href} target="_blank" rel="noreferrer" className="group">
+            <a key={l.href} href={l.href} {...newTab(l.href)} data-inner-link className="group/link">
               <Badge
                 variant="outline"
-                className="h-9 gap-1.5 rounded-full border-line px-4 text-sm font-normal transition-colors group-hover:border-iris group-hover:text-iris"
+                className="h-9 gap-1.5 rounded-full border-line bg-card/60 px-4 text-sm font-normal backdrop-blur transition-colors group-hover/link:border-iris group-hover/link:text-iris"
               >
                 {l.label}
-                <ArrowUpRight className="size-3.5 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                {/^https?:/.test(l.href) ? (
+                  <ArrowUpRight className="size-3.5 transition-transform duration-500 group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5" />
+                ) : (
+                  <ArrowRight className="size-3.5 transition-transform duration-500 group-hover/link:translate-x-0.5" />
+                )}
               </Badge>
             </a>
           ))}
         </div>
       </div>
 
-      <a
-        ref={frame}
-        href={project.primaryHref}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={`Open ${project.name}`}
-        className={cn("group relative order-first block self-start lg:col-span-7", flip ? "lg:order-1" : "lg:order-2")}
+      <div
+        ref={cursor}
+        aria-hidden
+        className="pointer-events-none invisible absolute left-0 top-0 z-20 -ml-9 -mt-9 flex size-18 scale-0 items-center justify-center rounded-full bg-white text-black shadow-xl shadow-black/30"
       >
-        <div
-          ref={inner}
-          className="relative overflow-hidden rounded-[14px] will-change-transform"
-        >
-          <div className="relative aspect-[16/10] overflow-hidden rounded-[14px] bg-background">
-            <div data-parallax className="absolute -inset-y-[7%] inset-x-0">
-              <Image
-                src={project.image}
-                alt={project.alt}
-                fill
-                sizes="(min-width: 1024px) 58vw, 100vw"
-                className="object-cover object-top transition-transform duration-[1.2s] ease-[cubic-bezier(0.2,0.9,0.2,1)] group-hover:scale-[1.03]"
-              />
-              {project.altImage && (
-                <Image
-                  src={project.altImage}
-                  alt=""
-                  fill
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                  className="object-cover object-top opacity-0 transition-opacity duration-700 group-hover:opacity-100"
-                />
-              )}
-            </div>
-            <div className="absolute inset-0 bg-gradient-to-t from-background/50 via-transparent to-transparent opacity-0 transition-opacity duration-700 group-hover:opacity-100" />
-            {project.id === "tessera" ? <TesseraPlates /> : <SchemaKeys />}
-          </div>
-        </div>
-      </a>
+        {external ? (
+          <ArrowUpRight className="size-7" strokeWidth={1.75} />
+        ) : (
+          <ArrowRight className="size-7" strokeWidth={1.75} />
+        )}
+      </div>
     </article>
   );
 }

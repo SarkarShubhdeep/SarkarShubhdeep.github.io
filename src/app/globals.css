@@ -110,6 +110,31 @@
 }
 
 /* SplitText line masks clip at the line box; pad so descenders survive. */
+/* Hollow letters. The font's glyphs are built from overlapping pieces, so a
+   plain stroke draws those seams inside letters. Instead: a double-width stroke
+   painted first, then a fill in the page colour on top. The fill hides the
+   seams and the inner half of the stroke, leaving one clean outside outline. */
+.text-outline {
+  color: var(--background);
+  -webkit-text-stroke: max(2px, 0.032em) var(--foreground);
+  paint-order: stroke fill;
+  transition: -webkit-text-stroke-color 0.5s;
+}
+.group:hover .text-outline {
+  -webkit-text-stroke-color: var(--iris);
+}
+
+/* Same as .line-pad, plus side room on the mask itself (it clips at its
+   padding edge) so an outside stroke isn't shaved off. The negative margin
+   keeps the text where it was. */
+.line-pad-wide {
+  padding-bottom: 0.18em;
+}
+.line-pad-wide-mask {
+  padding-inline: 0.06em;
+  margin-inline: -0.06em;
+}
+
 .line-pad {
   padding-bottom: 0.18em;
 }

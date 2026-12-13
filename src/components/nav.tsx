@@ -7,7 +7,8 @@ import { LocalTime } from "./local-time";
 import { RollLink } from "./roll-link";
 import { CurrentLogo } from "./logo";
 
-export function Nav() {
+/** `base` is "/" on sub-pages so the section links lead back to the home page. */
+export function Nav({ base = "" }: { base?: string }) {
   const bar = useRef<HTMLElement>(null);
   const progress = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLElement>(null);
@@ -49,7 +50,7 @@ export function Nav() {
         className="fixed inset-x-0 top-0 z-50 border-b border-transparent transition-[background-color,border-color,backdrop-filter] duration-500 data-[scrolled=true]:border-line data-[scrolled=true]:bg-background/70 data-[scrolled=true]:backdrop-blur-xl"
       >
         <nav ref={inner} className="mx-auto flex h-16 max-w-[1400px] items-center justify-between gap-6 px-4 sm:px-8">
-          <a href="#top" className="group flex items-center gap-2.5 text-sm font-medium" aria-label="Back to top">
+          <a href={base || "#top"} className="group flex items-center gap-2.5 text-sm font-medium" aria-label={base ? "Home" : "Back to top"}>
             <CurrentLogo className="size-6 text-iris" />
             <span className="hidden sm:inline">{site.name}</span>
           </a>
@@ -57,10 +58,10 @@ export function Nav() {
           <LocalTime className="hidden font-mono text-xs uppercase tracking-wider text-muted-foreground md:inline" />
 
           <ul className="flex items-center gap-5 text-sm sm:gap-7">
-            <li><RollLink href="#work">Work</RollLink></li>
-            <li className="hidden sm:block"><RollLink href="#about">About</RollLink></li>
+            <li><RollLink href={`${base}#work`}>Work</RollLink></li>
+            <li className="hidden sm:block"><RollLink href={`${base}#about`}>About</RollLink></li>
             <li><RollLink href={site.resume} external>Resume</RollLink></li>
-            <li><RollLink href="#contact">Contact</RollLink></li>
+            <li><RollLink href={`${base}#contact`}>Contact</RollLink></li>
           </ul>
         </nav>
       </header>
